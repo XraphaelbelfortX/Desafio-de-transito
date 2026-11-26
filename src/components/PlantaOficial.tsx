@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ExternalLink, Minus, Plus, RotateCw, Trash2, MousePointerClick } from 'lucide-react';
 import { CATALOGO, type TipoIntervencao } from '../sim/intervencoes';
+import { paraGeo } from '../sim/geometria';
+import type { Simulacao } from '../sim/useSimulacao';
 import { IconeIntervencao } from './sim/IconeIntervencao';
 import { PALETA } from './sim/paleta';
 import { COR_ZONA } from './sim/zonasIntervencao';
@@ -10,7 +12,26 @@ const LARG_M = 600.1;
 const ALT_M = 297.0;
 const PROPORCAO = 1684 / 3402;
 const ZOOMS = [1600, 2400, 3400];
-const CHAVE = 'guardiao-viario:planta:v1';
+const CHAVE = 'guardiao-viario:planta:v2';
+
+// Calibração por 2 pontos conhecidos (medidos nas aberturas reais do rede.geojson):
+// a abertura da Vicente Venâncio cai em local (0,0) m e a do cruzamento norte em
+// (-140,0) m; na imagem da planta (em "metros de planta", ver LARG_M/ALT_M acima)
+// elas ficam em x≈88,2 m e x≈232,2 m, ambas no eixo da avenida (y≈139,1 m).
+// ponytail: calibração linear num eixo só, sem rotação (a planta já está desenhada
+// quase alinhada com a avenida) — se a planta trocar, remeça daqui.
+const CALIB_X = { p1m: 88.21, p1local: 0, p2m: 232.24, p2local: -140 };
+const CALIB_Y_EIXO_M = 139.1;
+const ESCALA_X = (CALIB_X.p2local - CALIB_X.p1local) / (CALIB_X.p2m - CALIB_X.p1m);
+
+/** Converte um ponto em % da planta para [lng, lat] real, usando a mesma rede do simulador. */
+const geoDaPlanta = (sim: Simulacao, xPct: number, yPct: number): [number, number] | null => {
+  if (!sim.rede) return null;
+  const xm = (xPct / 100) * LARG_M;
+  const ym = (yPct / 100) * ALT_M;
+  const local = { x: CALIB_X.p1local + (xm - CALIB_X.p1m) * ESCALA_X, y: -(ym - CALIB_Y_EIXO_M) };
+  return paraGeo(sim.rede.quadro, local);
+};
 
 type Forma = 'area' | 'ponto';
 
@@ -45,6 +66,8 @@ interface Item {
   w: number;
   h: number;
   girado: boolean;
+  /** id da intervenção real gerada na simulação (sim.intervencoes) */
+  intervencaoId: string;
 }
 
 const wPct = (m: number) => (m / LARG_M) * 100;
@@ -66,16 +89,17 @@ const lerSalvo = (): Item[] => {
 };
 
 interface Props {
-  /** intervenções colocadas na aba Simular (só para contar) */
-  nSimulacao: number;
+  sim: Simulacao;
 }
 
 /**
  * Planta oficial de sinalização da SMTT com uma camada de desenho por cima:
  * escolha a intervenção, clique na planta e ela aparece desenhada, em escala,
- * para arrastar, redimensionar e girar.
+ * para arrastar, redimensionar e girar. Cada desenho vira uma intervenção real
+ * em sim.intervencoes (mesma lista da aba Simular), então o cálculo de risco
+ * muda de verdade.
  */
-export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
+export const PlantaOficial: React.FC<Props> = ({ sim }) => {
   const [itens, setItens] = useState<Item[]>(lerSalvo);
   const [armado, setArmado] = useState<TipoIntervencao | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -127,8 +151,7 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
         setSel(null);
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && sel && !(e.target instanceof HTMLInputElement)) {
-        setItens((l) => l.filter((i) => i.id !== sel));
-        setSel(null);
+        remover(sel);
       }
     };
     window.addEventListener('keydown', tecla);
@@ -146,10 +169,13 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
       return;
     }
     const p = pontoNaPlanta(e.clientX, e.clientY);
+    const geo = geoDaPlanta(sim, p.x, p.y);
+    if (!geo) return; // rede ainda carregando: sem ponto real, não dá pra ligar ao cálculo
+    const intervencaoId = sim.adicionar(armado, geo[0], geo[1]);
     const est = ESTILO[armado];
     const w = est.forma === 'area' ? wPct(est.m[0]) : 0;
     const h = est.forma === 'area' ? hPct(est.m[1]) : 0;
-    const novo: Item = { id: `${armado}-${Date.now()}`, tipo: armado, x: p.x - w / 2, y: p.y - h / 2, w, h, girado: false };
+    const novo: Item = { id: `${armado}-${Date.now()}`, tipo: armado, x: p.x - w / 2, y: p.y - h / 2, w, h, girado: false, intervencaoId };
     setItens((l) => [...l, novo]);
     setSel(novo.id);
     setArmado(null);
@@ -179,6 +205,14 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
   };
 
   const fimArrasto = () => {
+    const a = arrasto.current;
+    if (a?.modo === 'mover') {
+      const atual = itens.find((i) => i.id === a.id);
+      if (atual) {
+        const geo = geoDaPlanta(sim, atual.x + atual.w / 2, atual.y + atual.h / 2);
+        if (geo) sim.mover(atual.intervencaoId, geo[0], geo[1]);
+      }
+    }
     arrasto.current = null;
   };
 
@@ -196,6 +230,8 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
     );
 
   const remover = (id: string) => {
+    const item = itens.find((i) => i.id === id);
+    if (item) sim.remover(item.intervencaoId);
     setItens((l) => l.filter((i) => i.id !== id));
     setSel(null);
   };
@@ -209,12 +245,13 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
       <button
         key={tipo}
         type="button"
+        disabled={!sim.rede}
         onClick={() => {
           setArmado(ativo ? null : tipo);
           setSel(null);
         }}
         aria-pressed={ativo}
-        className={`flex items-center gap-2 w-full text-left rounded-lg border px-2 py-1.5 transition ${
+        className={`flex items-center gap-2 w-full text-left rounded-lg border px-2 py-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed ${
           ativo ? 'border-gv-cyan bg-gv-cyan/15' : 'border-gv-border bg-gv-card hover:border-gv-cyan/40'
         }`}
       >
@@ -225,13 +262,13 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
   };
 
   return (
-    <div className="w-full h-[min(560px,calc(100vh-280px))] min-h-[360px] bg-gv-bg flex">
+    <div className="w-full h-full sm:h-[min(560px,calc(100vh-280px))] sm:min-h-[360px] bg-gv-bg flex flex-col-reverse sm:flex-row">
       {/* Barra lateral: o que desenhar e o que já está desenhado */}
-      <aside className="w-[210px] shrink-0 bg-gv-panel border-r border-gv-border p-3 overflow-y-auto flex flex-col gap-3">
+      <aside className="w-full sm:w-[210px] h-[38%] sm:h-auto shrink-0 bg-gv-panel border-t sm:border-t-0 sm:border-r border-gv-border p-3 overflow-y-auto flex flex-col gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-wide text-gv-muted mb-1.5">1. Escolha</p>
-          <div className="flex flex-col gap-1">{areas.map((d) => botaoPaleta(d.tipo))}</div>
-          <div className="flex flex-col gap-1 mt-1">{pontos.map((d) => botaoPaleta(d.tipo))}</div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-col gap-1">{areas.map((d) => botaoPaleta(d.tipo))}</div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-col gap-1 mt-1">{pontos.map((d) => botaoPaleta(d.tipo))}</div>
         </div>
 
         <div>
@@ -271,6 +308,7 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
             <button
               type="button"
               onClick={() => {
+                itens.forEach((i) => sim.remover(i.intervencaoId));
                 setItens([]);
                 setSel(null);
               }}
@@ -282,13 +320,14 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
         </div>
 
         <p className="text-[10px] text-gv-muted mt-auto">
-          Medidas pela escala da planta (1:500), aproximadas. Na simulação agora: {nSimulacao}{' '}
-          {nSimulacao === 1 ? 'intervenção' : 'intervenções'} (aba Simular).
+          Medidas pela escala da planta (1:500), aproximadas. Cada desenho vira uma intervenção real: a lista e o
+          cálculo de risco na aba Simular já contam com elas ({sim.intervencoes.length} no total).
+          {!sim.rede && ' Carregando a rede de simulação…'}
         </p>
       </aside>
 
       {/* Planta com a camada de desenho */}
-      <div className="relative flex-1 min-w-0">
+      <div className="relative flex-1 min-w-0 min-h-0">
         <div ref={rolagemRef} className="absolute inset-0 overflow-auto bg-white">
           <div
             ref={plantaRef}
@@ -392,7 +431,7 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
                         </button>
                       </div>
                       <div
-                        className="absolute -right-1.5 -bottom-1.5 w-3 h-3 bg-gv-cyan border border-white rounded-sm cursor-nwse-resize"
+                        className="absolute -right-1.5 -bottom-1.5 w-6 h-6 sm:w-3 sm:h-3 bg-gv-cyan border border-white rounded-sm cursor-nwse-resize"
                         onPointerDown={(e) => iniciarArrasto(e, i, 'redim')}
                         onPointerMove={moverArrasto}
                         onPointerUp={fimArrasto}
@@ -415,8 +454,8 @@ export const PlantaOficial: React.FC<Props> = ({ nSimulacao }) => {
           >
             <MousePointerClick className="w-3.5 h-3.5" />
             {armado
-              ? `Clique na planta onde vai ${ESTILO[armado].rotulo.toLowerCase()} (Esc cancela)`
-              : 'Escolha uma intervenção à esquerda · arraste para mover · puxe o canto para aumentar'}
+              ? `Marque na planta onde vai ${ESTILO[armado].rotulo.toLowerCase()}`
+              : 'Escolha uma intervenção · arraste para mover · puxe o canto para aumentar'}
           </div>
           <div className="pointer-events-auto flex items-center gap-1">
             <div className="flex items-center bg-gv-bg/90 border border-gv-border rounded-lg overflow-hidden">

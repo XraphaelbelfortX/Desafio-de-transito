@@ -73,18 +73,18 @@ export const TelaMapaAlerta: React.FC<Props> = ({ sim, assistente, incidents, on
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <header className="shrink-0 px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-gv-border">
+      <header className="shrink-0 px-4 py-2.5 lg:px-5 lg:py-3 flex flex-wrap items-center justify-between gap-3 border-b border-gv-border">
         <div>
-          <h1 className="text-lg font-bold text-gv-ink leading-tight">Mapa de Alerta · São Luís</h1>
-          <p className="text-xs text-gv-muted">Visão geral, sem mexer em nada. Clique no alerta do cruzamento para ver tudo.</p>
+          <h1 className="text-base lg:text-lg font-bold text-gv-ink leading-tight">Mapa de Alerta · São Luís</h1>
+          <p className="hidden lg:block text-xs text-gv-muted">Visão geral, sem mexer em nada. Clique no alerta do cruzamento para ver tudo.</p>
         </div>
-        <span className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gv-cyan/15 border border-gv-cyan/40 text-gv-cyan">
+        <span className="hidden lg:inline px-3 py-1.5 rounded-lg text-xs font-semibold bg-gv-cyan/15 border border-gv-cyan/40 text-gv-cyan">
           Av. dos Africanos × Vicente Venâncio
         </span>
       </header>
 
-      <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 p-3">
-        <div className="flex flex-wrap gap-3 shrink-0">
+      <div className="flex-1 min-h-0 overflow-hidden flex flex-col lg:gap-3 lg:p-3">
+        <div className="flex lg:flex-wrap gap-2 lg:gap-3 shrink-0 overflow-x-auto snap-x p-2 lg:p-0">
           <KpiCard rotulo="Ocorrências registradas" valor={String(incidents.length)} variacao={`${criticas} críticas`} corVariacao="red" />
           <KpiCard rotulo="Índice de risco (simulado)" valor={risco === undefined ? '—' : fmt(risco)} variacao={riscoRotulo} corVariacao="amber" />
           <KpiCard rotulo="Quase-acidentes por hora (simulado)" valor={m ? fmt(totalConflitos(m)) : '—'} variacao={m ? `${fmt(m.conflitosGraves)} graves` : 'medindo…'} corVariacao="amber" />
@@ -96,8 +96,8 @@ export const TelaMapaAlerta: React.FC<Props> = ({ sim, assistente, incidents, on
           />
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3">
-          <div className="flex-1 min-w-0 min-h-[420px] lg:min-h-0">
+        <div className="flex-1 min-h-0 flex flex-col lg:flex-row lg:gap-3">
+          <div className="flex-1 min-w-0 min-h-0">
             <TacticalMap
               incidents={incidents}
               onOpenStreetView={onOpenStreetView}
@@ -108,8 +108,9 @@ export const TelaMapaAlerta: React.FC<Props> = ({ sim, assistente, incidents, on
             />
           </div>
 
-          <aside className="w-full lg:w-[360px] shrink-0 bg-gv-panel border border-gv-border rounded-xl p-4 flex flex-col gap-3 lg:min-h-0 max-h-[60vh] lg:max-h-none overflow-y-auto">
-            <h2 className="text-base font-bold text-gv-ink shrink-0">Alertas</h2>
+          <aside className={`w-full lg:w-[360px] shrink-0 bg-gv-panel border-t lg:border border-gv-border rounded-t-2xl lg:rounded-xl p-3 lg:p-4 flex flex-col gap-3 lg:min-h-0 lg:h-auto overflow-y-auto ${aberto ? 'h-[60%]' : ''}`}>
+            <button type="button" onClick={alternar} aria-label="Abrir ou fechar os alertas" className="lg:hidden shrink-0 -my-1 py-1 flex justify-center"><span className="w-10 h-1 rounded-full bg-gv-border" /></button>
+            <h2 className="hidden lg:block text-base font-bold text-gv-ink shrink-0">Alertas</h2>
 
             {/* Um único alerta por cruzamento; clicar abre tudo */}
             <button
@@ -136,7 +137,7 @@ export const TelaMapaAlerta: React.FC<Props> = ({ sim, assistente, incidents, on
               </span>
             </button>
 
-            {!aberto && <p className="text-[11px] text-gv-muted">Clique no alerta (aqui ou no mapa) para ver as ocorrências.</p>}
+            {!aberto && <p className="hidden lg:block text-[11px] text-gv-muted">Clique no alerta (aqui ou no mapa) para ver as ocorrências.</p>}
 
             {aberto && (
               <>

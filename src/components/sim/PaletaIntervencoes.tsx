@@ -4,6 +4,7 @@ import { CATALOGO, DEFINICAO, type TipoIntervencao } from '../../sim/intervencoe
 import type { Simulacao } from '../../sim/useSimulacao';
 import { definirPrevia } from './CamadaIntervencoes';
 import { IconeIntervencao } from './IconeIntervencao';
+import { useMobile } from '../../lib/useMobile';
 import { CartaoSugestoes, type Assistente } from './Sugestoes';
 import { ALCANCE, GRUPOS } from './zonasIntervencao';
 import { anunciarArraste, Etapa, MIME_INTERVENCAO } from './PainelIntervencoes';
@@ -18,6 +19,7 @@ interface Props {
  * catálogo das 9 intervenções, arrastáveis para o mapa, mais as sugestões do assistente.
  */
 export const PaletaIntervencoes: React.FC<Props> = ({ sim, assistente }) => {
+  const mobile = useMobile();
   const iniciarArraste = (e: React.DragEvent, tipo: TipoIntervencao) => {
     anunciarArraste(tipo);
     e.dataTransfer.setData(MIME_INTERVENCAO, tipo);
@@ -30,9 +32,9 @@ export const PaletaIntervencoes: React.FC<Props> = ({ sim, assistente }) => {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-gv-panel border border-gv-border rounded-xl overflow-hidden">
+    <div className="flex flex-col h-full min-h-0 bg-gv-panel border-t lg:border border-gv-border rounded-t-2xl lg:rounded-xl overflow-hidden">
       <div className="p-4 space-y-3 flex-1 min-h-0 overflow-y-auto">
-        <Etapa n={1} titulo="Escolha e coloque no mapa" dica="Clique numa intervenção e depois no mapa, ou arraste direto. A mancha colorida é onde ela age." feita={sim.intervencoes.length > 0}>
+        <Etapa n={1} titulo="Escolha e coloque no mapa" dica={mobile ? 'Toque numa intervenção e depois no mapa. A mancha colorida é onde ela age.' : 'Clique numa intervenção e depois no mapa, ou arraste direto. A mancha colorida é onde ela age.'} feita={sim.intervencoes.length > 0}>
           <MousePointerClick className="w-4 h-4 text-gv-muted" />
         </Etapa>
         {assistente && <CartaoSugestoes assistente={assistente} />}
@@ -66,7 +68,7 @@ export const PaletaIntervencoes: React.FC<Props> = ({ sim, assistente }) => {
         ))}
         {sim.modoColocar && (
           <p className="text-[11px] text-gv-cyan bg-gv-cyan/10 border border-gv-cyan/40 rounded-lg px-2.5 py-1.5" role="status">
-            Clique no mapa para colocar {DEFINICAO[sim.modoColocar].nome.toLowerCase()}. {DEFINICAO[sim.modoColocar].ondeSoltar} A mancha mostra onde passa a agir.
+            {mobile ? 'Toque' : 'Clique'} no mapa para colocar {DEFINICAO[sim.modoColocar].nome.toLowerCase()}. {DEFINICAO[sim.modoColocar].ondeSoltar} A mancha mostra onde passa a agir.
           </p>
         )}
       </div>

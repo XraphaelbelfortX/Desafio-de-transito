@@ -66,6 +66,11 @@ const LINHA_TEMPO = [6, 12, 29, 31, 36, 34, 30, 55, 58, 76, 86, 59, 36, 30, 27, 
   x: 4 + i * 5.1,
 }));
 
+/** No celular a foto rola de lado: abre já na zona de conflito. Fora do componente para não reposicionar a cada render. */
+const enquadrar = (el: HTMLDivElement | null) => {
+  if (el && el.scrollWidth > el.clientWidth * 1.2) el.scrollLeft = el.scrollWidth * 0.668 - el.clientWidth / 2;
+};
+
 interface Props {
   onNavegar: (t: Tela) => void;
 }
@@ -73,22 +78,24 @@ interface Props {
 /** Tela "Câmeras" (Sensor CAM-01 do Figma): mock ilustrativo de visão computacional — sem feed real. */
 export const TelaCameras: React.FC<Props> = ({ onNavegar }) => (
   <div className="flex flex-col h-full min-h-0">
-    <header className="shrink-0 px-5 py-3 flex flex-wrap items-center gap-3 border-b border-gv-border">
+    <header className="shrink-0 px-4 py-2.5 lg:px-5 lg:py-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-gv-border">
       <div className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-gv-cyan" />
-        <h1 className="text-lg font-bold text-gv-ink leading-tight">Guardião Viário</h1>
+        <h1 className="text-base lg:text-lg font-bold text-gv-ink leading-tight">Guardião Viário</h1>
       </div>
-      <p className="text-sm text-gv-muted">Sensores / CAM-01 · Av. dos Africanos × Av. Vicente Venâncio</p>
+      <p className="order-last lg:order-none w-full lg:w-auto text-xs lg:text-sm text-gv-muted">Sensores / CAM-01 · Av. dos Africanos × Av. Vicente Venâncio</p>
       <span className="ml-auto flex items-center gap-2 bg-gv-red/15 text-gv-red text-xs font-semibold px-3 py-1.5 rounded-full">
         <span className="w-2 h-2 rounded-full bg-gv-red animate-pulse" />
-        AO VIVO · 15 FPS · inferência na borda
+        AO VIVO<span className="hidden sm:inline"> · 15 FPS · inferência na borda</span>
       </span>
     </header>
 
     <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 p-3">
-      <div className="flex-1 min-h-0 flex flex-col xl:flex-row gap-3">
+      <div className="shrink-0 lg:shrink lg:flex-1 min-h-0 flex flex-col xl:flex-row gap-3">
         <div className="flex-1 min-w-0 flex flex-col gap-3">
-          <div className="relative w-full flex-1 min-h-[360px] rounded-xl overflow-hidden border border-gv-border bg-black" style={{ aspectRatio: '1872 / 677' }}>
+          <div className="relative w-full shrink-0 lg:shrink lg:flex-1 lg:min-h-[360px] flex flex-col gap-2 lg:block lg:aspect-[1872/677]">
+          <div ref={enquadrar} className="relative lg:absolute lg:inset-0 rounded-xl overflow-x-auto lg:overflow-hidden border border-gv-border bg-black">
+          <div className="relative h-[250px] aspect-[1872/677] lg:aspect-auto lg:h-full lg:w-full">
             <img src="/img/cam01-real.png" alt="Foto real do cruzamento (Google Street View), usada aqui como quadro da câmera CAM-01" className="absolute inset-0 w-full h-full object-cover" />
 
             {/* Zona de conflito: onde o carro #103 cruza a frente das motos #104/#105 */}
@@ -112,12 +119,6 @@ export const TelaCameras: React.FC<Props> = ({ onNavegar }) => (
               </div>
             ))}
 
-            <div className="absolute left-3 bottom-3 max-w-[280px] bg-gv-red/95 text-white rounded-lg px-3 py-2.5 flex flex-col gap-1">
-              <p className="text-xs font-extrabold">⚠ RISCO ALTO · CARRO × MOTO</p>
-              <p className="text-[11px]">Carro #103 cruza a frente das motos #104 e #105</p>
-              <p className="text-[11px]">TTC estimado 1,6 s · conversão sem dar preferência</p>
-            </div>
-
             <div className="absolute flex gap-3 bg-black/60 text-white text-[11px] px-2.5 py-1.5 rounded-lg" style={{ left: '2%', top: '2%' }}>
               <span className="font-semibold">CAM-01 · poste 6 m · 1080p</span>
               <span className="text-gv-ink/80 hidden sm:inline">YOLO + ByteTrack · homografia calibrada</span>
@@ -125,6 +126,14 @@ export const TelaCameras: React.FC<Props> = ({ onNavegar }) => (
 
             <div className="absolute bg-black/60 text-gv-ink text-[11px] px-2.5 py-1.5 rounded-lg" style={{ right: '2%', bottom: '2%' }}>
               Máscara LGPD: placas borradas na borda
+            </div>
+          </div>
+          </div>
+
+            <div className="lg:absolute lg:left-3 lg:bottom-3 lg:max-w-[280px] bg-gv-red/95 text-white rounded-lg px-3 py-2.5 flex flex-col gap-1">
+              <p className="text-xs font-extrabold">⚠ RISCO ALTO · CARRO × MOTO</p>
+              <p className="text-[11px]">Carro #103 cruza a frente das motos #104 e #105</p>
+              <p className="text-[11px]">TTC estimado 1,6 s · conversão sem dar preferência</p>
             </div>
           </div>
 
@@ -152,7 +161,7 @@ export const TelaCameras: React.FC<Props> = ({ onNavegar }) => (
           </div>
         </div>
 
-        <aside className="w-full xl:w-[300px] shrink-0 bg-gv-panel border border-gv-border rounded-xl p-4 flex flex-col gap-4 xl:min-h-0 max-h-[70vh] xl:max-h-none overflow-y-auto">
+        <aside className="w-full xl:w-[300px] shrink-0 bg-gv-panel border border-gv-border rounded-xl p-4 flex flex-col gap-4 xl:min-h-0 xl:overflow-y-auto">
           <section>
             <h3 className="text-[11px] font-bold text-gv-muted mb-2">DETECÇÕES AGORA</h3>
             <div className="grid grid-cols-2 gap-2">

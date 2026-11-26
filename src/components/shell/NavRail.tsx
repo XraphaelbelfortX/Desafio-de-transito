@@ -15,10 +15,10 @@ interface Props {
   onMudar: (t: Tela) => void;
 }
 
-/** Barra de navegação fixa à esquerda (72px), igual às 3 telas do Figma. */
+/** Navegação: barra lateral no desktop (72px, Figma), barra de abas embaixo no celular. */
 export const NavRail: React.FC<Props> = ({ atual, onMudar }) => (
-  <nav aria-label="Navegação principal" className="w-[72px] shrink-0 h-full bg-gv-panel flex flex-col items-center gap-3 pt-4">
-    <div className="w-8 h-8 rounded-lg bg-gv-cyan/15 border border-gv-cyan/40 flex items-center justify-center" title="Guardião Viário">
+  <nav aria-label="Navegação principal" className="order-last lg:order-none shrink-0 w-full lg:w-[72px] lg:h-full bg-gv-panel border-t lg:border-t-0 border-gv-border flex lg:flex-col items-center gap-1 lg:gap-3 px-2 lg:px-0 pt-1.5 lg:pt-4 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+    <div className="hidden lg:flex w-8 h-8 rounded-lg bg-gv-cyan/15 border border-gv-cyan/40 items-center justify-center" title="Guardião Viário">
       <ShieldCheck className="w-5 h-5 text-gv-cyan" />
     </div>
     {ITENS.map((item) => {
@@ -30,7 +30,7 @@ export const NavRail: React.FC<Props> = ({ atual, onMudar }) => (
           type="button"
           onClick={() => onMudar(item.id)}
           aria-current={ativo ? 'page' : undefined}
-          className={`flex flex-col items-center gap-1 py-2 rounded-xl w-14 transition-colors ${
+          className={`flex flex-col items-center gap-1 py-2 rounded-xl flex-1 lg:flex-none lg:w-14 transition active:scale-95 ${
             ativo ? 'bg-gv-cyan/15 text-gv-cyan' : 'text-gv-muted hover:text-gv-ink hover:bg-white/5'
           }`}
         >

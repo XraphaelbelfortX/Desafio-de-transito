@@ -40,7 +40,7 @@ const Barras: React.FC<{ itens: { rotulo: string; valor: number }[]; cor: string
   return (
     <ul className="flex flex-col gap-2">
       {itens.map((i) => (
-        <li key={i.rotulo} className="grid grid-cols-[150px_1fr_44px] items-center gap-2 text-[11px]">
+        <li key={i.rotulo} className="grid grid-cols-[130px_1fr_32px] sm:grid-cols-[150px_1fr_44px] items-center gap-2 text-[11px]">
           <span className="text-gv-ink truncate">{i.rotulo}</span>
           <span className="h-2.5 rounded-full bg-gv-border overflow-hidden">
             <span className="barra block h-full rounded-full" style={{ width: `${(i.valor / max) * 100}%`, background: cor }} />
@@ -79,24 +79,24 @@ export const TelaRelatorios: React.FC<Props> = ({ sim, incidents, onNavegar }) =
 
   return (
     <div className="relatorio flex flex-col h-full min-h-0">
-      <header className="shrink-0 px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-gv-border">
+      <header className="shrink-0 px-4 py-2.5 lg:px-5 lg:py-3 flex flex-wrap items-center justify-between gap-3 border-b border-gv-border">
         <div>
-          <h1 className="text-lg font-bold text-gv-ink leading-tight">Relatório do cruzamento</h1>
+          <h1 className="text-base lg:text-lg font-bold text-gv-ink leading-tight">Relatório do cruzamento</h1>
           <p className="text-xs text-gv-muted">Av. dos Africanos × Av. Vicente Venâncio de Queiroga · São Luís/MA · gerado em {geradoEm}</p>
         </div>
-        <div className="no-print flex items-center gap-2">
+        <div className="no-print flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setComparar(true)}
             disabled={!sim.pronto}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-gv-border bg-gv-card text-gv-ink hover:border-gv-cyan/40 disabled:opacity-40"
+            className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold border border-gv-border bg-gv-card text-gv-ink hover:border-gv-cyan/40 disabled:opacity-40"
           >
             <BarChart3 className="w-4 h-4" /> Comparar hoje × A × B
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-gv-cyan text-gv-cyanink hover:brightness-110"
+            className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg text-xs font-bold bg-gv-cyan text-gv-cyanink hover:brightness-110"
           >
             <Printer className="w-4 h-4" /> Imprimir / salvar PDF
           </button>
@@ -104,13 +104,13 @@ export const TelaRelatorios: React.FC<Props> = ({ sim, incidents, onNavegar }) =
       </header>
 
       <div className="relatorio-rolagem flex-1 min-h-0 overflow-y-auto">
-        <div className="max-w-5xl mx-auto p-4 flex flex-col gap-3">
+        <div className="max-w-5xl mx-auto p-3 lg:p-4 flex flex-col gap-3">
           {/* 1. Resumo */}
           <Secao
             titulo="1. Situação medida na simulação"
             descricao={`Cenário no mapa agora: ${sim.intervencoes.length} ${sim.intervencoes.length === 1 ? 'intervenção' : 'intervenções'} · ${num(minutos)} min simulados · relógio às ${formatarHora(sim.hora)} · valores por hora.`}
           >
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
               <KpiCard rotulo="Índice de risco" valor={m ? num(m.risco) : '—'} variacao="quase-acidentes ponderados" corVariacao="red" />
               <KpiCard rotulo="Quase-acidentes" valor={m ? num(totalConflitos(m)) : '—'} variacao={m ? `${num(m.conflitosGraves)} graves` : ''} corVariacao="amber" />
               <KpiCard rotulo="Infrações" valor={m ? num(totalInfracoes(m)) : '—'} variacao="manobras e excessos" corVariacao="amber" />
@@ -147,7 +147,7 @@ export const TelaRelatorios: React.FC<Props> = ({ sim, incidents, onNavegar }) =
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-[11px]">
+                <table className="w-full min-w-[520px] print:min-w-0 text-[11px]">
                   <thead>
                     <tr className="text-left text-gv-muted border-b border-gv-border">
                       <th className="py-1.5 pr-2 font-semibold">#</th>
@@ -192,7 +192,7 @@ export const TelaRelatorios: React.FC<Props> = ({ sim, incidents, onNavegar }) =
           {itensCusto.length > 0 && (
             <Secao titulo="Memória de cálculo da implantação" descricao="Custo direto, sem BDI. Itens marcados como estimativa precisam de cotação da SMTT.">
               <div className="overflow-x-auto">
-                <table className="w-full text-[11px]">
+                <table className="w-full min-w-[520px] print:min-w-0 text-[11px]">
                   <thead>
                     <tr className="text-left text-gv-muted border-b border-gv-border">
                       <th className="py-1.5 pr-2 font-semibold">Item</th>
@@ -260,7 +260,7 @@ export const TelaRelatorios: React.FC<Props> = ({ sim, incidents, onNavegar }) =
               .join(' · ')}. Fatos já acontecidos: não mudam com a simulação.`}
           >
             <div className="overflow-x-auto">
-              <table className="w-full text-[11px]">
+              <table className="w-full min-w-[520px] print:min-w-0 text-[11px]">
                 <thead>
                   <tr className="text-left text-gv-muted border-b border-gv-border">
                     <th className="py-1.5 pr-2 font-semibold">Quando</th>

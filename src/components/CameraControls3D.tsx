@@ -111,7 +111,7 @@ export const CameraControls3D: React.FC<CameraControls3DProps> = ({
   const grupo = 'bg-gv-bg/90 backdrop-blur rounded-full shadow-lg border border-gv-border overflow-hidden';
 
   return (
-    <div className="absolute bottom-14 right-3 z-20 flex flex-col items-end gap-2 select-none">
+    <div className="hidden lg:flex absolute bottom-14 right-3 z-20 flex-col items-end gap-2 select-none">
       {/* Vistas prontas */}
       <div className="relative">
         <button

@@ -89,7 +89,7 @@ export const StreetViewReal: React.FC<Props> = ({ centro, incidents, intervencoe
 
   if (status === 'sem-chave') {
     return (
-      <div className="w-full h-[390px] flex flex-col items-center justify-center gap-2 text-center px-6 bg-gv-bg">
+      <div className="w-full h-full sm:h-[390px] flex flex-col items-center justify-center gap-2 text-center px-6 bg-gv-bg">
         <AlertTriangle className="w-6 h-6 text-gv-amber" />
         <p className="text-sm font-bold text-gv-ink">Street View real desligada</p>
         <p className="text-xs text-gv-muted max-w-md">
@@ -103,7 +103,7 @@ export const StreetViewReal: React.FC<Props> = ({ centro, incidents, intervencoe
 
   if (status === 'sem-cobertura') {
     return (
-      <div className="w-full h-[390px] flex flex-col items-center justify-center gap-2 text-center px-6 bg-gv-bg">
+      <div className="w-full h-full sm:h-[390px] flex flex-col items-center justify-center gap-2 text-center px-6 bg-gv-bg">
         <AlertTriangle className="w-6 h-6 text-gv-amber" />
         <p className="text-sm font-bold text-gv-ink">Sem foto do Street View perto daqui</p>
         <p className="text-xs text-gv-muted">O Google não tem uma captura de rua a menos de 100 m deste ponto.</p>
@@ -113,7 +113,7 @@ export const StreetViewReal: React.FC<Props> = ({ centro, incidents, intervencoe
 
   if (status === 'erro') {
     return (
-      <div className="w-full h-[390px] flex flex-col items-center justify-center gap-2 text-center px-6 bg-gv-bg">
+      <div className="w-full h-full sm:h-[390px] flex flex-col items-center justify-center gap-2 text-center px-6 bg-gv-bg">
         <AlertTriangle className="w-6 h-6 text-gv-red" />
         <p className="text-sm font-bold text-gv-ink">Não deu para carregar o Google Maps</p>
         <p className="text-xs text-gv-muted">Confira a chave em VITE_GOOGLE_MAPS_API_KEY e se o faturamento está ativo no Google Cloud.</p>
@@ -122,7 +122,7 @@ export const StreetViewReal: React.FC<Props> = ({ centro, incidents, intervencoe
   }
 
   return (
-    <div className="relative w-full h-[390px] bg-gv-bg">
+    <div className="relative w-full h-full sm:h-[390px] bg-gv-bg">
       <div ref={divRef} className="absolute inset-0" />
       {status === 'carregando' && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 text-gv-muted text-xs font-semibold">

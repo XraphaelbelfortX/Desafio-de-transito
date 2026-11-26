@@ -58,7 +58,7 @@ export interface Simulacao {
   intervencoes: Intervencao[];
   analises: Map<string, AnaliseIntervencao>;
   orcamento: OrcamentoCenario | null;
-  adicionar: (tipo: TipoIntervencao, lng: number, lat: number) => void;
+  adicionar: (tipo: TipoIntervencao, lng: number, lat: number) => string;
   mover: (id: string, lng: number, lat: number) => void;
   remover: (id: string) => void;
   atualizarTempos: (id: string, tempos: TemposSemaforo) => void;
@@ -272,6 +272,7 @@ export function useSimulacao(): Simulacao {
     selecionarIntervencao(id);
     setFocoTick((n) => n + 1);
     setModoColocar(null);
+    return id;
   }, []);
 
   const focarIntervencao = useCallback((id: string) => {

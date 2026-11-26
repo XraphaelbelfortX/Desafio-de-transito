@@ -34,7 +34,7 @@ export const ControlesTempo: React.FC<Props> = ({
   const horaDia = ((hora % 24) + 24) % 24;
 
   return (
-    <div className="bg-gv-bg/90 backdrop-blur-md px-3 py-2 rounded-xl border border-gv-border shadow-md text-gv-ink w-[min(100vw-8rem,420px)]">
+    <div className="bg-gv-bg/90 backdrop-blur-md px-3 py-2 rounded-xl border border-gv-border shadow-md text-gv-ink w-full lg:w-[min(100vw-8rem,420px)]">
       <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"

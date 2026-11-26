@@ -11,13 +11,14 @@ import Map, {
 import maplibregl from 'maplibre-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Eye, AlertTriangle, Layers, Crosshair, Box } from 'lucide-react';
+import { Eye, AlertTriangle, Layers, Crosshair, Box, Clock } from 'lucide-react';
 import { Incident } from '../types';
 import { INTERSECTION_CENTER } from '../data/mockData';
 import { RedeLayer, REDE_LAYER_IDS, ROTULO_TIPO } from './RedeLayer';
 import { CameraControls3D, VistaPronta } from './CameraControls3D';
 import { Predios3DLayer } from './Predios3DLayer';
 import type { Simulacao } from '../sim/useSimulacao';
+import { useMobile } from '../lib/useMobile';
 import type { TipoIntervencao } from '../sim/intervencoes';
 import { paraGeo } from '../sim/geometria';
 import { CamadaIntervencoes, centroDaZona, definirPrevia } from './sim/CamadaIntervencoes';
@@ -112,6 +113,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 }) => {
   const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
   const [customToken] = useState<string>(MAPBOX_TOKEN);
+  const mobile = useMobile();
+  const [controles, setControles] = useState(false);
   const [showRede, setShowRede] = useState(true);
   const [feicaoRede, setFeicaoRede] = useState<FeicaoRede | null>(null);
 
@@ -361,7 +364,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full min-h-[450px] rounded-xl overflow-hidden border shadow-sm bg-gv-bg ${
+      className={`relative w-full h-full lg:min-h-[450px] lg:rounded-xl overflow-hidden lg:border shadow-sm bg-gv-bg ${
         soltando ? 'border-gv-cyan ring-2 ring-gv-cyan/60' : 'border-gv-border'
       }`}
       onDragOver={(e) => {
@@ -487,7 +490,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
             </button>
           </Marker>
         )}
-        {compacto && hotspot?.aberto && (
+        {compacto && !mobile && hotspot?.aberto && (
           <Popup
             longitude={INTERSECTION_CENTER.lng}
             latitude={INTERSECTION_CENTER.lat}
@@ -591,7 +594,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       </Map>
 
       {/* HUD Superior Esquerdo: identificação do cruzamento e painel do agente */}
-      <div className="absolute top-16 left-3 bottom-[17.5rem] z-10 flex flex-col gap-2 w-[min(100%-1.5rem,340px)] pointer-events-none">
+      <div className="absolute top-16 left-3 bottom-16 lg:bottom-[17.5rem] z-10 flex flex-col gap-2 w-[min(100%-1.5rem,340px)] pointer-events-none">
 
         {sim.agente && (
           <div className="min-h-0 flex-1 overflow-y-auto">
@@ -601,11 +604,11 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       </div>
 
       {sim.modoColocar && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-gv-cyan text-gv-cyanink text-sm font-semibold px-4 py-2 rounded-full shadow-xl border border-gv-cyan/40 flex items-center gap-2 whitespace-nowrap">
+        <div className="absolute top-16 lg:top-3 left-1/2 -translate-x-1/2 z-20 bg-gv-cyan text-gv-cyanink text-xs lg:text-sm font-semibold px-4 py-2 rounded-full shadow-xl border border-gv-cyan/40 flex items-center gap-2 whitespace-nowrap">
           <Crosshair className="w-4 h-4" />
-          Clique no mapa para colocar a intervenção
+          {mobile ? 'Toque no mapa para colocar' : 'Clique no mapa para colocar a intervenção'}
           <button type="button" onClick={() => sim.setModoColocar(null)} className="ml-1 text-[11px] font-bold bg-white/20 hover:bg-white/30 rounded-full px-2 py-0.5">
-            Esc cancela
+            {mobile ? 'Cancelar' : 'Esc cancela'}
           </button>
         </div>
       )}
@@ -634,7 +637,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
               onClick={handleToggle3DMode}
               aria-pressed={is3DMode}
               title={is3DMode ? 'Voltar para a vista de cima (2D)' : 'Ver em 3D'}
-              className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg transition ${is3DMode ? 'bg-gv-amber text-gv-cyanink' : 'text-gv-ink hover:bg-white/10'}`}
+              className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-2.5 lg:py-1.5 rounded-lg transition ${is3DMode ? 'bg-gv-amber text-gv-cyanink' : 'text-gv-ink hover:bg-white/10'}`}
             >
               <Box className="w-4 h-4" />
               {is3DMode ? '3D' : '2D'}
@@ -647,10 +650,11 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
               }}
               aria-pressed={showRede}
               title="Mostrar/ocultar a rede de faixas"
-              className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition ${showRede ? 'bg-gv-cyan text-gv-cyanink' : 'text-gv-ink hover:bg-white/10'}`}
+              aria-label="Rede de faixas"
+              className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2.5 lg:py-1.5 rounded-lg transition ${showRede ? 'bg-gv-cyan text-gv-cyanink' : 'text-gv-ink hover:bg-white/10'}`}
             >
               <Layers className="w-4 h-4" />
-              Faixas
+              <span className="hidden sm:inline">Faixas</span>
             </button>
           </>
         )}
@@ -658,16 +662,17 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
           type="button"
           onClick={handleRecenter}
           title="Centralizar no cruzamento"
-          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg text-gv-ink hover:bg-white/10 transition"
+          aria-label="Centralizar no cruzamento"
+          className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-2.5 lg:py-1.5 rounded-lg text-gv-ink hover:bg-white/10 transition"
         >
           <Crosshair className="w-4 h-4" />
-          Centralizar
+          <span className="hidden sm:inline">Centralizar</span>
         </button>
         <span className="w-px h-5 bg-white/15 mx-0.5" />
         <button
           type="button"
           onClick={onOpenStreetView}
-          className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-gv-cyan text-gv-cyanink hover:brightness-110 transition"
+          className="flex items-center gap-1.5 text-xs font-bold whitespace-nowrap px-2.5 py-2.5 lg:py-1.5 rounded-lg bg-gv-cyan text-gv-cyanink hover:brightness-110 transition"
         >
           <Eye className="w-4 h-4" />
           Ver a rua
@@ -676,7 +681,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 
       {/* Mancha, legenda e controles de tempo no canto inferior esquerdo — só na mesa de simulação */}
       {!compacto && (
-        <div className="absolute bottom-3 left-3 z-10 flex flex-col gap-2 items-start max-w-[min(100%-5.5rem,440px)]">
+        <div className="absolute bottom-12 lg:bottom-3 left-3 right-3 lg:right-auto z-10 flex flex-col gap-2 items-start lg:max-w-[min(100%-5.5rem,440px)] pointer-events-none lg:pointer-events-auto">
+          <div className={`${controles ? 'flex' : 'hidden'} lg:flex flex-col gap-2 items-start w-full max-h-[34dvh] lg:max-h-none overflow-y-auto lg:overflow-visible pointer-events-auto [&>*]:shrink-0`}>
           <SeletorMancha mancha={mancha} onMancha={setMancha} erro={sim.erro} rodando={sim.rodando} pontosSim={pontosSim} />
           <ControlesTempo
             rodando={sim.rodando}
@@ -687,6 +693,16 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
             onHora={sim.definirHora}
             onReiniciar={sim.reiniciar}
           />
+          </div>
+          <button
+            type="button"
+            onClick={() => setControles((v) => !v)}
+            aria-expanded={controles}
+            className="lg:hidden pointer-events-auto flex items-center gap-1.5 bg-gv-bg/90 border border-gv-border text-gv-ink text-xs font-bold px-3.5 py-2.5 rounded-full shadow-lg"
+          >
+            <Clock className="w-4 h-4 text-gv-cyan" />
+            {controles ? 'Fechar' : 'Tempo e camadas'}
+          </button>
         </div>
       )}
     </div>

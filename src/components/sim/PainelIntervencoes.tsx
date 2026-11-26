@@ -163,7 +163,7 @@ export const PainelIntervencoes: React.FC<Props> = ({ sim }) => {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-gv-panel border border-gv-border rounded-xl overflow-hidden">
+    <div className="flex flex-col h-full min-h-0 bg-gv-panel border-t lg:border border-gv-border rounded-t-2xl lg:rounded-xl overflow-hidden">
       <div className="p-4 space-y-4 flex-1 min-h-0 overflow-y-auto">
         {/* Intervenções colocadas */}
         <section aria-label="Intervenções no mapa">
@@ -376,7 +376,7 @@ export const PainelIntervencoes: React.FC<Props> = ({ sim }) => {
 
       <footer className="border-t border-gv-border bg-gv-card px-4 py-3 shrink-0 space-y-2.5">
         {m && (
-          <div className="grid grid-cols-3 gap-1.5" aria-label="Resultado ao vivo">
+          <div className="hidden lg:grid grid-cols-3 gap-1.5" aria-label="Resultado ao vivo">
             {[
               { rotulo: 'Risco/h', agora: m.risco, b: base?.risco },
               { rotulo: 'Quase-acidentes/h', agora: totalConflitos(m), b: base ? totalConflitos(base) : undefined },

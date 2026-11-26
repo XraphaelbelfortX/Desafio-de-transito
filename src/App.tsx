@@ -20,7 +20,7 @@ export function App() {
   const abrirStreetView = () => setIsStreetViewOpen(true);
 
   return (
-    <div className="h-screen overflow-hidden bg-gv-bg text-gv-ink flex">
+    <div className="h-[100dvh] overflow-hidden bg-gv-bg text-gv-ink flex flex-col lg:flex-row pt-[env(safe-area-inset-top)]">
       <NavRail atual={tela} onMudar={setTela} />
 
       <main className="flex-1 min-w-0 min-h-0">
@@ -32,12 +32,7 @@ export function App() {
         {tela === 'relatorios' && <TelaRelatorios sim={sim} incidents={OCORRENCIAS} onNavegar={setTela} />}
       </main>
 
-      <StreetViewModal
-        isOpen={isStreetViewOpen}
-        onClose={() => setIsStreetViewOpen(false)}
-        incidents={OCORRENCIAS}
-        intervencoesReais={sim.intervencoes}
-      />
+      <StreetViewModal isOpen={isStreetViewOpen} onClose={() => setIsStreetViewOpen(false)} incidents={OCORRENCIAS} sim={sim} />
     </div>
   );
 }
